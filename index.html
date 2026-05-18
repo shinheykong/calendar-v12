@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>泛生态策划忙闲编年历 - 2026 V12</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background:#fff; color:#26215C; line-height:1.5;
+  padding:32px 44px; font-size:26px;
+}
+
+/* ===== 标题 ===== */
+.header { text-align:center; margin-bottom:28px; }
+.header h1 { font-size:46px; font-weight:700; color:#1a1a3e; margin-bottom:8px; }
+.header p { font-size:22px; color:#777; }
+
+/* ===== 容器 ===== */
+.map-container { background:#fafafa; border-radius:12px; padding:32px 38px; }
+
+/* ===== 图例 ===== */
+.legend-bar {
+  display:flex; align-items:center; gap:24px; flex-wrap:wrap;
+  padding:16px 0; border-bottom:2px solid #e0e0e0; margin-bottom:24px;
+  font-size:23px; color:#555;
+}
+.legend-item { display:inline-flex; align-items:center; gap:7px; }
+.l-box { width:30px; height:24px; border-radius:5px; display:inline-block; }
+
+/* ===== 业务区块 ===== */
+.biz-section { border-radius:8px; padding:24px 30px; margin-bottom:20px; border-left:7px solid; }
+.biz-section.svip { background:#f8f7ff; border-left-color:#534AB7; }
+.biz-section.local { background:#f2fbf7; border-left-color:#1D9E75; }
+.biz-section.generic { background:#fef5f8; border-left-color:#D4537E; }
+.biz-section.risk { background:#fef2f2; border-left-color:#E24B4A; }
+
+.section-title { font-size:31px; font-weight:700; margin-bottom:14px; }
+.svip .section-title { color:#3C3489; }
+.local .section-title { color:#065c46; }
+.generic .section-title { color:#72243E; }
+.risk .section-title { color:#a32d2d; }
+.section-desc { font-size:20px; color:#888; margin-left:auto; font-weight:400; }
+
+/* ===== 二级分组框（酒旅/政务、酒旅）===== */
+.sub-group-box {
+  border:2.5px dashed #1D9E75; border-radius:10px; padding:18px 22px; margin-bottom:16px;
+  background:rgba(241,253,245,0.55);
+}
+.sub-group-header {
+  font-size:24px; font-weight:700; color:#065c46; margin-bottom:12px;
+  padding-bottom:8px; border-bottom:2px solid rgba(29,158,117,0.2);
+}
+.sub-sub-group-box {
+  border:2px dashed #3CB89B; border-radius:8px; padding:14px 18px; margin-bottom:10px;
+  background:rgba(255,255,255,0.6);
+}
+.sub-sub-group-header {
+  font-size:21px; font-weight:700; color:#0F6E56; margin-bottom:10px;
+}
+
+/* ===== 叶节点卡片 ===== */
+.leaf-card { background:#fff; border-radius:6px; padding:20px 26px; margin-bottom:14px; box-shadow:0 1px 2px rgba(0,0,0,0.05); }
+.leaf-header { display:flex; align-items:center; gap:14px; margin-bottom:10px; flex-wrap:wrap; }
+.leaf-badge { width:40px; height:40px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:21px; font-weight:700; color:#fff; flex-shrink:0; }
+.leaf-name { font-size:29px; font-weight:700; }
+.leaf-tags { display:flex; gap:10px; flex-wrap:wrap; margin-left:auto; }
+.tag { font-size:17px; padding:5px 12px; border-radius:5px; background:#eee; color:#666; font-weight:500; }
+.leaf-subtitle { font-size:20px; color:#888; margin-bottom:12px; }
+
+/* ===== 热力条 — 月份标签在上方 ===== */
+.heatmap-wrap { margin-bottom:12px; }
+.month-row {
+  display:flex; align-items:center; gap:4px; margin-bottom:4px; padding-left:120px;
+}
+.month-row span { flex:1; text-align:center; font-size:19px; font-weight:600; color:#999; min-width:28px; }
+.bars-row { display:flex; align-items:center; gap:12px; }
+.bars-label { width:110px; flex-shrink:0; font-size:17px; color:#aaa; font-weight:500; text-align:right; padding-right:8px; }
+.heatmap-bars { display:flex; gap:4px; flex:1; }
+.h-bar { height:36px; border-radius:5px; min-width:36px; flex:1; position:relative; transition:opacity 0.15s; }
+.h-bar:hover { opacity:0.75; }
+.h-bar .tooltip { display:none; position:absolute; bottom:100%; left:50%; transform:translateX(-50%); background:#333; color:#fff; font-size:16px; padding:6px 12px; border-radius:5px; white-space:nowrap; z-index:10; margin-bottom:5px; pointer-events:none; }
+.h-bar:hover .tooltip { display:block; }
+
+/* ===== 峰值卡片 ===== */
+.peaks-row { display:flex; gap:12px; flex-wrap:wrap; margin-top:12px; }
+.peak-card { flex:1; min-width:260px; border-radius:6px; padding:14px 16px; border:1px solid #eee; }
+.peak-rank { font-size:22px; font-weight:700; margin-bottom:4px; display:flex; align-items:center; gap:7px; }
+.rank-num { width:28px; height:28px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:15px; color:#fff; font-weight:700; }
+.peak-time { font-size:22px; font-weight:600; margin-bottom:5px; }
+.peak-detail { font-size:19px; color:#666; line-height:1.55; }
+
+/* ===== 耗人力标注 ===== */
+.cost-tag { display:inline-block; font-size:20px; padding:7px 16px; border-radius:6px; margin-top:12px; background:#FFF0F3; color:#993556; border:1px solid #F4C0D1; font-weight:500; }
+
+/* ===== 洞察条 ===== */
+.insight-bar { border-radius:6px; padding:14px 18px; margin-top:14px; font-size:22px; line-height:1.65; }
+.insight-bar.purple { background:#f5f0ff; color:#534AB7; }
+.insight-bar.amber { background:#FFF8F0; color:#854F0B; }
+
+/* ===== 撞车风险区 ===== */
+.risk-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:14px; }
+.risk-card { background:#fff; border-radius:6px; padding:18px 24px; box-shadow:0 1px 2px rgba(0,0,0,0.04); }
+.risk-level { font-size:25px; font-weight:700; margin-bottom:10px; }
+.risk-lines { font-size:20px; color:#555; line-height:1.75; }
+.risk-lines strong { color:#E24B4A; }
+
+/* ===== 状态栏 ===== */
+.status-bar { background:#eef5e0; border:1.5px solid #639922; border-radius:8px; padding:18px 24px; display:flex; align-items:center; justify-content:space-between; margin-top:20px; }
+.status-text { font-size:23px; font-weight:700; color:#27500A; }
+.progress-track { width:280px; height:16px; background:#ddd; border-radius:7px; overflow:hidden; }
+.progress-fill { height:100%; background:#639922; border-radius:7px; width:100%; }
+.status-bar span:last-child { font-size:23px; font-weight:700; color:#173400; }
+
+/* ===== 发现 ===== */
+.findings { text-align:center; font-size:19px; color:#5F5E5A; padding:18px; border-top:1.5px dashed #ccc; margin-top:18px; line-height:2.1; }
+.findings strong { color:#333; }
+
+/* ===== 表格 ===== */
+.data-table { width:100%; border-collapse:collapse; font-size:20px; margin-top:14px; }
+.data-table th { background:rgba(0,0,0,0.04); padding:11px 14px; text-align:left; font-weight:600; border-bottom:2px solid #ddd; font-size:22px; }
+.data-table td { padding:10px 14px; border-bottom:1px solid #eee; vertical-align:top; line-height:1.55; }
+
+/* 二中心标题 */
+.sub-center-title { font-size:23px; color:#534ABB; margin:14px 0 10px 2px; font-weight:600; }
+
+@media print {
+  body { background:#fff; padding:24px; }
+  .biz-section { break-inside:avoid; page-break-inside:avoid; }
+  .sub-group-box { break-inside:avoid; page-break-inside:avoid; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>泛生态策划忙闲编年历</h1>
+  <p>2026年度 · 横轴: 月份 (1-12月) | 纵轴: 三级业务层级 | 热力色阶 = 忙闲度 | 全部 10/10 叶节点</p>
+</div>
+
+<div class="map-container">
+
+<!-- ===== 图例 ===== -->
+<div class="legend-bar">
+  <span style="font-weight:700;">忙碌度:</span>
+  <span class="legend-item"><span class="l-box" style="background:#FBEAF0;"></span> 平</span>
+  <span class="legend-item"><span class="l-box" style="background:#F4C0D1;"></span> 低</span>
+  <span class="legend-item"><span class="l-box" style="background:#ED93B1;"></span> 中</span>
+  <span class="legend-item"><span class="l-box" style="background:#D4537E;"></span> 高峰</span>
+  <span style="margin-left:24px;font-weight:700;">业务线颜色:</span>
+  <span class="legend-item"><span class="l-box" style="background:#534AB7;"></span> SVIP</span>
+  <span class="legend-item"><span class="l-box" style="background:#1D9E75;"></span> 本地生活</span>
+  <span class="legend-item"><span class="l-box" style="background:#D4537E;"></span> 泛网服</span>
+</div>
+
+<!-- ==================== SVIP 区域 ==================== -->
+<div class="biz-section svip">
+  <div class="section-title">
+    SVIP (紫色)
+    <span class="section-desc">平台大促节奏驱动 — 共3个叶节点</span>
+  </div>
+
+  <!-- 一中心 -->
+  <div class="leaf-card">
+    <div class="leaf-header">
+      <div class="leaf-badge" style="background:#534AB7;">1</div>
+      <span class="leaf-name" style="color:#3C3489;">一中心</span>
+      <div class="leaf-tags">
+        <span class="tag">四峰全年</span><span class="tag">美团综艺战</span><span class="tag">京腾生态</span><span class="tag">美腾生态</span>
+      </div>
+    </div>
+    <div class="leaf-subtitle">大促节奏 + 上半年综艺战为主 | 生态不定时需求插入</div>
+    <div class="leaf-subtitle" style="font-size:19px;color:#7C6BA8;font-weight:600;">覆盖客户：京东 / 美团 / 58同城 / 滴滴 / 快手</div>
+    <div class="heatmap-wrap">
+      <div class="month-row">
+        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+        <span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
+      </div>
+      <div class="bars-row">
+        <div class="heatmap-bars">
+          <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 年货节收尾+启动</span></div>
+          <div class="h-bar" style="background:#993556;"><span class="tooltip">高: 综艺专案扎堆</span></div>
+          <div class="h-bar" style="background:#993556;"><span class="tooltip">高: 综艺+618前置</span></div>
+          <div class="h-bar" style="background:#993556;"><span class="tooltip">高: 618需求密集</span></div>
+          <div class="h-bar" style="background:#993556;"><span class="tooltip">高: 五一+618冲刺</span></div>
+          <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: 过渡期</span></div>
+          <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: 七夕+暑期</span></div>
+          <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 双11策略启动</span></div>
+          <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 双11冲刺</span></div>
+          <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 礼遇季+复盘</span></div>
+          <div class="h-bar" style="background:#993556;"><span class="tooltip">高: 双旦启动</span></div>
+          <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 年货节+招商WS</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="peaks-row">
+      <div class="peak-card" style="background:#FBEAF0;border-color:#ED93B1;">
+        <div class="peak-rank" style="color:#993556;"><span class="rank-num" style="background:#D4537E;">1</span> 春季 2-5月</div>
+        <div class="peak-time">第一高峰</div>
+        <div class="peak-detail">618各类需求 + 美团综艺专案扎堆 + 京腾品牌竞价通案</div>
+      </div>
+      <div class="peak-card" style="background:#F4C0D1;border-color:#ED93B1;">
+        <div class="peak-rank" style="color:#993556;"><span class="rank-num" style="background:#ED93B1;">2</span> 秋季 8-10月</div>
+        <div class="peak-time">第二高峰</div>
+        <div class="peak-detail">双11洞察及策略案 + 各种礼遇季需求</div>
+      </div>
+      <div class="peak-card" style="background:#F4C0D1;border-color:#ED93B1;">
+        <div class="peak-rank" style="color:#993556;"><span class="rank-num" style="background:#ED93B1;">3</span> 年底 11-CNY</div>
+        <div class="peak-time">第三高峰</div>
+        <div class="peak-detail">双旦 + 年货节 + 下一年招商推介及WS</div>
+      </div>
+      <div class="peak-card" style="background:#FBEAF0;border-color:#ED93B1;">
+        <div class="peak-rank" style="color:#993556;"><span class="rank-num" style="background:#F4C0D1;">4</span> 夏季 6-7月</div>
+        <div class="peak-time">第四高峰</div>
+        <div class="peak-detail">618复盘 + 暑期营销 + 七夕礼遇季</div>
+      </div>
+    </div>
+    <div class="cost-tag">&#9888; 最耗人力: 招商专案 + 生态定制（京腾/美腾，均需多轮修改）</div>
+  </div>
+
+  <!-- 二中心标题 -->
+  <div class="sub-center-title">&#9492;&#9472; 二中心:</div>
+
+  <!-- 阿里 -->
+  <div class="leaf-card">
+    <div class="leaf-header">
+      <div class="leaf-badge" style="background:#7F77DD;">A</div>
+      <span class="leaf-name" style="color:#3C3489;">阿里</span>
+      <div class="leaf-tags"><span class="tag">三峰</span><span class="tag">纯大促锚定</span><span class="tag">招商并发</span></div>
+    </div>
+    <div class="leaf-subtitle">全年工作跟着大促节点走</div>
+    <div class="heatmap-wrap">
+      <div class="month-row">
+        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+        <span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
+      </div>
+      <div class="bars-row">
+        <div class="heatmap-bars">
+          <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: CNY年货节</span></div>
+          <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: CNY后过渡</span></div>
+          <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低: 618筹备早期</span></div>
+          <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低: 618合作推进</span></div>
+          <div class="h-bar" style="background:#FBEAF0;"><span class="tooltip">平: 相对空档</span></div>
+          <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 618复盘启动</span></div>
+          <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 618复盘+推荐</span></div>
+          <div class="h-bar" style="background:#FBEAF0;"><span class="tooltip">平: 空档</span></div>
+          <div class="h-bar" style="background:#FBEAF0;"><span class="tooltip">平: 空档</span></div>
+          <div class="h-bar" style="background:#FBEAF0;"><span class="tooltip">平: 双11前准备</span></div>
+          <div class="h-bar" style="background:#993556;"><span class="tooltip">高: 双11各种复盘</span></div>
+          <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 年货节+招商WS</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="peaks-row">
+      <div class="peak-card" style="background:#FBEAF0;border-color:#ED93B1;">
+        <div class="peak-rank" style="color:#993556;"><span class="rank-num" style="background:#D4537E;">1</span> 11月中~CNY前</div>
+        <div class="peak-detail">双11各种复盘 + 年货节 + 下一年招商项目推荐及WS</div>
+      </div>
+      <div class="peak-card" style="background:#F4C0D1;border-color:#ED93B1;">
+        <div class="peak-rank" style="color:#993556;"><span class="rank-num" style="background:#ED93B1;">2</span> 6月底~7月</div>
+        <div class="peak-detail">618复盘 + 双11项目推荐</div>
+      </div>
+      <div class="peak-card" style="background:#F4C0D1;border-color:#ED93B1;">
+        <div class="peak-rank" style="color:#993556;"><span class="rank-num" style="background:#ED93B1;">3</span> CNY后~4月</div>
+        <div class="peak-detail">618合作及下半年招商项目专案</div>
+      </div>
+    </div>
+    <div class="cost-tag">&#9888; 最耗人力: 招商专案（总是同期多个招商项目同时写专案）</div>
+  </div>
+
+  <!-- 携程系/唯品会 -->
+  <div class="leaf-card">
+    <div class="leaf-header">
+      <div class="leaf-badge" style="background:#7F77DD;">C</div>
+      <span class="leaf-name" style="color:#3C3489;">携程系 / 唯品会</span>
+      <div class="leaf-tags"><span class="tag">电商+OTA</span><span class="tag">节假日驱动</span><span class="tag">三峰</span></div>
+    </div>
+    <div class="leaf-subtitle">电商/OTA，全年工作跟大促和节假日走</div>
+    <div class="heatmap-wrap">
+      <div class="month-row">
+        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+        <span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
+      </div>
+      <div class="bars-row">
+        <div class="heatmap-bars">
+          <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 年货节+CNY</span></div>
+          <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: CNY后复盘</span></div>
+          <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: 节假日招商</span></div>
+          <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: 清明+五一前置</span></div>
+          <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: 五一+端午</span></div>
+          <div class="h-bar" style="background:#FBEAF0;"><span class="tooltip">平: 淡季</span></div>
+          <div class="h-bar" style="background:#FBEAF0;"><span class="tooltip">平: 暑期前</span></div>
+          <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低: 暑期盘点</span></div>
+          <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低: 国庆前复盘</span></div>
+          <div class="h-bar" style="background:#FBEAF0;"><span class="tooltip">平: 国庆</span></div>
+          <div class="h-bar" style="background:#993556;"><span class="tooltip">高: 双11盘货</span></div>
+          <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 年货节+招商WS</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="peaks-row">
+      <div class="peak-card" style="background:#FBEAF0;border-color:#ED93B1;">
+        <div class="peak-rank" style="color:#993556;"><span class="rank-num" style="background:#D4537E;">1</span> 10月中~CNY</div>
+        <div class="peak-detail">双11盘货 + 年货节 + 下一年招商项目推荐及WS</div>
+      </div>
+      <div class="peak-card" style="background:#F4C0D1;border-color:#ED93B1;">
+        <div class="peak-rank" style="color:#993556;"><span class="rank-num" style="background:#ED93B1;">2</span> 3月~5月</div>
+        <div class="peak-detail">CNY复盘 + 春假/五一/端午品牌招商项目和互选</div>
+      </div>
+      <div class="peak-card" style="background:#F4C0D1;border-color:#ED93B1;">
+        <div class="peak-rank" style="color:#993556;"><span class="rank-num" style="background:#ED93B1;">3</span> 8月~9月</div>
+        <div class="peak-detail">招商项目上线后复盘、暑期+国庆节前资源盘点/专案</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="insight-bar purple">
+    &#128161; <strong>SVIP错峰机会:</strong> 一中心春忙(2-5月综艺战) vs 阿里春缓(CNY后才起步) &#8594; 阿里可内部支援一中心
+    &nbsp;|&nbsp; OTA独有维度: 出行节假日(春假/五一/端午/国庆)影响携程系节奏
+  </div>
+</div>
+
+<!-- ==================== 本地生活 区域 ==================== -->
+<div class="biz-section local">
+  <div class="section-title">
+    本地生活 (绿色)
+    <span class="section-desc">自然周期 / 政策驱动 — 共7个叶节点</span>
+  </div>
+
+  <!-- 餐饮零售（独立，不在酒旅分组内）-->
+  <div class="leaf-card">
+    <div class="leaf-header">
+      <div class="leaf-badge" style="background:#1D9E75;">4</div>
+      <span class="leaf-name" style="color:#04342C;">餐饮 / 零售</span>
+      <div class="leaf-tags"><span class="tag">Q4核心</span><span class="tag">暑期新品</span><span class="tag">TOP20排队</span></div>
+    </div>
+    <div class="leaf-subtitle">Q4 Workshop及年度复盘 > 暑期新品定制案 > 传统节点IP借势</div>
+    <div class="heatmap-wrap">
+      <div class="month-row">
+        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+        <span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
+      </div>
+      <div class="bars-row">
+        <div class="heatmap-bars">
+          <div class="h-bar" style="background:#FBEAF0;"><span class="tooltip">平: 年初规划</span></div>
+          <div class="h-bar" style="background:#FBEAF0;"><span class="tooltip">平: CNY后</span></div>
+          <div class="h-bar" style="background:#FBEAF0;"><span class="tooltip">平</span></div>
+          <div class="h-bar" style="background:#FBEAF0;"><span class="tooltip">平</span></div>
+          <div class="h-bar" style="background:#FBEAF0;"><span class="tooltip">平: 节点前置</span></div>
+          <div class="h-bar" style="background:#FBEAF0;"><span class="tooltip">平: 暑期前</span></div>
+          <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低: 暑期启动</span></div>
+          <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低: 新品定制</span></div>
+          <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: 中秋前置</span></div>
+          <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: 国庆+双11前</span></div>
+          <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: 双11期间</span></div>
+          <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: Q4 WS+年度复盘</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cost-tag">&#9888; 最耗人力: 互选/新品合作案 | TOP20均重点投入导致需求排队</div>
+  </div>
+
+  <!-- ═════════ 酒旅/政务 分组框（二级） ═════════ -->
+  <div class="sub-group-box">
+    <div class="sub-group-header">&#9670; 酒旅 / 政务 — 共4个叶节点</div>
+
+    <!-- ══ 酒旅 子分组框（三级） ══ -->
+    <div class="sub-sub-group-box">
+      <div class="sub-sub-group-header">&#9654; 酒旅 — 共3个叶节点</div>
+
+      <!-- 主题乐园 -->
+      <div class="leaf-card">
+        <div class="leaf-header">
+          <div class="leaf-badge" style="background:#0F6E56;">5</div>
+          <span class="leaf-name" style="color:#04342C;">主题乐园</span>
+          <div class="leaf-tags"><span class="tag">长旺季</span><span class="tag">双峰</span><span class="tag">AI如翼探索</span></div>
+        </div>
+        <div class="leaf-subtitle">春夏秋连续旺季 + 五一/十一黄金周爆发 + AI驱动如翼探索主线</div>
+        <div class="heatmap-wrap">
+          <div class="month-row">
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+            <span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
+          </div>
+          <div class="bars-row">
+            <div class="heatmap-bars">
+              <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低: 淡季</span></div>
+              <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低: 淡季</span></div>
+              <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: 旺季开始</span></div>
+              <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: 旺季</span></div>
+              <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 五一黄金周爆发</span></div>
+              <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: 暑期前</span></div>
+              <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: 暑期</span></div>
+              <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: 暑期</span></div>
+              <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: 国庆前置</span></div>
+              <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 十一黄金周爆发</span></div>
+              <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: 旺季收尾</span></div>
+              <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低: 淡季</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="peaks-row">
+          <div class="peak-card" style="background:#F0FAF4;border-color:#9FE1CB;">
+            <div class="peak-rank" style="color:#0F6E56;"><span class="rank-num" style="background:#1D9E75;">1</span> 五月 / 十月</div>
+            <div class="peak-time">双高峰</div>
+            <div class="peak-detail">五一黄金周 + 十一黄金周，全年最忙时段</div>
+          </div>
+          <div class="peak-card" style="background:#FBEAF0;border-color:#ED93B1;">
+            <div class="peak-rank" style="color:#666;"><span class="rank-num" style="background:#999;">2</span> 3~10月</div>
+            <div class="peak-time">长旺季(中)</div>
+            <div class="peak-detail">春夏秋连续7个月中等忙碌度，AI如翼探索主线贯穿</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 酒店 -->
+      <div class="leaf-card">
+        <div class="leaf-header">
+          <div class="leaf-badge" style="background:#0F6E56;">6</div>
+          <span class="leaf-name" style="color:#04342C;">酒店</span>
+          <div class="leaf-tags"><span class="tag">不定时</span><span class="tag">年底WS集中</span></div>
+        </div>
+        <div class="leaf-subtitle">全年不定时需求 + 年底Workshop集中爆发</div>
+        <div class="heatmap-wrap">
+          <div class="month-row">
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+            <span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
+          </div>
+          <div class="bars-row">
+            <div class="heatmap-bars">
+              <div class="h-bar" style="background:#FBEAF0;"><span class="tooltip">平: 年初</span></div>
+              <div class="h-bar" style="background:#FBEAF0;"><span class="tooltip">平: 空档</span></div>
+              <div class="h-bar" style="background:#FBEAF0;"><span class="tooltip">平</span></div>
+              <div class="h-bar" style="background:#FBEAF0;"><span class="tooltip">平</span></div>
+              <div class="h-bar" style="background:#FBEAF0;"><span class="tooltip">平</span></div>
+              <div class="h-bar" style="background:#FBEAF0;"><span class="tooltip">平</span></div>
+              <div class="h-bar" style="background:#FBEAF0;"><span class="tooltip">平: 暑期</span></div>
+              <div class="h-bar" style="background:#FBEAF0;"><span class="tooltip">平</span></div>
+              <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低: 前置筹备</span></div>
+              <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 年底WS启动</span></div>
+              <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 年底WS密集</span></div>
+              <div class="h-bar" style="background:#993556;"><span class="tooltip">高: WS收尾+复盘</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="peaks-row">
+          <div class="peak-card" style="background:#F0FAF4;border-color:#9FE1CB;">
+            <div class="peak-rank" style="color:#0F6E56;">10 ~ 12月</div>
+            <div class="peak-detail">年底Workshop集中爆发，全年需求主要在此窗口</div>
+          </div>
+        </div>
+        <div class="cost-tag">&#9888; 最耗人力: 年底WS多项目并发 + 不定时需求穿插（不可预测）</div>
+      </div>
+
+      <!-- 邮轮 -->
+      <div class="leaf-card">
+        <div class="leaf-header">
+          <div class="leaf-badge" style="background:#0F6E56;">7</div>
+          <span class="leaf-name" style="color:#04342C;">邮轮</span>
+          <div class="leaf-tags"><span class="tag">关联行业</span><span class="tag">春秋双峰</span></div>
+        </div>
+        <div class="leaf-subtitle">作为主题乐园关联行业 · 春季+秋季双峰节奏</div>
+        <div class="heatmap-wrap">
+          <div class="month-row">
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+            <span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
+          </div>
+          <div class="bars-row">
+            <div class="heatmap-bars">
+              <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低: 淡季</span></div>
+              <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低: 淡季</span></div>
+              <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: 春季航季开始</span></div>
+              <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 春季高峰</span></div>
+              <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 春季高峰</span></div>
+              <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: 夏季过渡</span></div>
+              <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低: 夏淡季</span></div>
+              <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低: 夏淡季</span></div>
+              <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 秋季航季开始</span></div>
+              <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 秋季高峰</span></div>
+              <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: 秋季收尾</span></div>
+              <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低: 冬淡季</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="peaks-row">
+          <div class="peak-card" style="background:#F0FAF4;border-color:#9FE1CB;">
+            <div class="peak-rank" style="color:#0F6E56;"><span class="rank-num" style="background:#1D9E75;">1</span> 春季 4-5月</div>
+            <div class="peak-time">第一高峰</div>
+            <div class="peak-detail">春季航季爆发，与主题乐园五一黄金周共振</div>
+          </div>
+          <div class="peak-card" style="background:#F0FAF4;border-color:#9FE1CB;">
+            <div class="peak-rank" style="color:#0F6E56;"><span class="rank-num" style="background:#1D9E75;">2</span> 秋季 9-10月</div>
+            <div class="peak-time">第二高峰</div>
+            <div class="peak-detail">秋季航季爆发，与主题乐园十一黄金周共振</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end 酒旅子分组 -->
+
+    <!-- 政务（与酒旅同级，在酒旅/政务框内但不在酒旅子框内）-->
+    <div class="leaf-card" style="margin-top:10px;">
+      <div class="leaf-header">
+        <div class="leaf-badge" style="background:#0F6E56;">G</div>
+        <span class="leaf-name" style="color:#04342C;">政务</span>
+        <div class="leaf-tags"><span class="tag">政策周期驱动</span><span class="tag">双峰</span></div>
+      </div>
+      <div class="leaf-subtitle">两会后项目敲定 + 年中WS + 年底WS（政策窗口决定节奏）</div>
+      <div class="heatmap-wrap">
+        <div class="month-row">
+          <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+          <span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
+        </div>
+        <div class="bars-row">
+          <div class="heatmap-bars">
+            <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低: 年初</span></div>
+            <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: 两会后项目敲定</span></div>
+            <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: 项目推进</span></div>
+            <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: 项目推进</span></div>
+            <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 年中WS密集</span></div>
+            <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 年中WS密集</span></div>
+            <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 年中WS收尾</span></div>
+            <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低: 过渡期</span></div>
+            <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: Q4前置</span></div>
+            <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 年底WS启动</span></div>
+            <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 年底WS密集</span></div>
+            <div class="h-bar" style="background:#993556;"><span class="tooltip">高: WS收尾+复盘</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="peaks-row">
+        <div class="peak-card" style="background:#F0FAF4;border-color:#9FE1CB;">
+          <div class="peak-rank" style="color:#0F6E56;"><span class="rank-num" style="background:#1D9E75;">1</span> 5 ~ 7月</div>
+          <div class="peak-time">年中高峰</div>
+          <div class="peak-detail">两会后项目落地 → 年中Workshop集中（政策窗口期）</div>
+        </div>
+        <div class="peak-card" style="background:#F0FAF4;border-color:#9FE1CB;">
+          <div class="peak-rank" style="color:#0F6E56;"><span class="rank-num" style="background:#1D9E75;">2</span> 10 ~ 12月</div>
+          <div class="peak-time">年底高峰</div>
+          <div class="peak-detail">年度收官Workshop + 下一年规划启动</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end 酒旅/政务 分组框 -->
+</div>
+
+<!-- ==================== 泛网服 区域 ==================== -->
+<div class="biz-section generic">
+  <div class="section-title">
+    泛网服 (粉色)
+    <span class="section-desc">预算周期 + AI热点驱动 — 共1个叶节点</span>
+  </div>
+
+  <div class="leaf-card">
+    <div class="leaf-header">
+      <div class="leaf-badge" style="background:#D4537E;">8</div>
+      <span class="leaf-name" style="color:#72243E;">泛网服</span>
+      <div class="leaf-tags"><span class="tag">双峰节奏</span><span class="tag">AI前置季</span><span class="tag">预算驱动</span></div>
+    </div>
+    <div class="leaf-subtitle">年底抢预算WS + 7-8月AI客户开学求职季前置 + 日常不定期需求冲突</div>
+    <div class="heatmap-wrap">
+      <div class="month-row">
+        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+        <span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
+      </div>
+      <div class="bars-row">
+        <div class="heatmap-bars">
+          <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低: 年初</span></div>
+          <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低</span></div>
+          <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低</span></div>
+          <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低</span></div>
+          <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低</span></div>
+          <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低</span></div>
+          <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: AI前置季开始</span></div>
+          <div class="h-bar" style="background:#ED93B1;"><span class="tooltip">中: AI前置季高峰</span></div>
+          <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低</span></div>
+          <div class="h-bar" style="background:#F4C0D1;"><span class="tooltip">低</span></div>
+          <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 抢预算WS</span></div>
+          <div class="h-bar" style="background:#D4537E;"><span class="tooltip">高峰: 抢预算WS</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cost-tag">&#9888; 最耗人力: 定制化Workshop多轮教育（非标需求，反复沟通迭代）</div>
+  </div>
+</div>
+
+<!-- ==================== 全局撞车风险矩阵 ==================== -->
+<div class="biz-section risk">
+  <div class="section-title">&#9888; 全局撞车风险矩阵</div>
+  <div class="risk-grid">
+    <div class="risk-card">
+      <div class="risk-level" style="color:#A32D2D;">&#128293; 年底超级撞车区: 11月 ~ CNY</div>
+      <div class="risk-lines">
+        并发线数: <strong>6条</strong><br>
+        SVIP一中心(双旦+年货节+招商WS)<br>
+        SVIP阿里(双11复盘+年货节+招商WS)<br>
+        SVIP携程(双11盘货+年货节+招商WS)<br>
+        + 餐饮零售(Q4 WS+年度复盘)<br>
+        + 泛网服(抢预算WS) + 酒店(年底WS)
+      </div>
+    </div>
+    <div class="risk-card">
+      <div class="risk-level" style="color:#993C1D;">&#128308; 年中叠加区: 6 ~ 7月</div>
+      <div class="risk-lines">
+        并发线数: <strong>4条</strong><br>
+        SVIP阿里(618复盘+双11项目推荐)<br>
+        SVIP一中心(618复盘+暑期营销+七夕礼遇季)<br>
+        + 文旅政务(主题乐园旺季+政务年中WS)<br>
+        + 泛网服(AI前置季启动)
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 底部状态栏 ===== -->
+<div class="status-bar">
+  <span class="status-text">&#10003; 全部完成: 10 / 10 叶节点</span>
+  <span style="font-size:19px;color:#3B6D11;font-weight:500;">SVIP(3) + 本地生活(7) + 泛网服(1) = 10条业务线</span>
+  <div class="progress-track"><div class="progress-fill"></div></div>
+  <span>100%</span>
+</div>
+
+<!-- ===== 核心发现 ===== -->
+<div class="findings">
+  <strong>&#9733;</strong> SVIP内错峰机会(一中心春忙vs阿里春缓) &nbsp;|&nbsp;
+  <strong>&#9733;</strong> 年底6线共振黑洞(必须提前布局) &nbsp;|&nbsp;
+  <strong>&#9733;</strong> OTA独有出行节假日维度 &nbsp;|&nbsp;
+  <strong>&#9733;</strong> 生态定制是不确定性变量<br>
+  <span style="font-size:15px;color:#aaa;">V12 结构优化版 &mdash; Generated 2026-05-18 &mdash; 月份标签上置 · 层级分组清晰化</span>
+</div>
+
+</div><!-- end map-container -->
+
+</body>
+</html>
